@@ -6,6 +6,7 @@
     {
       title: '',
       src: '/assets/gallery/village-1280.webp',
+      preview: 'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAwBACdASogABUAPsFWokunpSMhsBgIAPAYCWcAygAQ76YCDdrz4dsp3QAA/u6EAGivcbCMroX37SbMexmFAcOTj/i1YE6k8TfqAAAA',
       srcset: '/assets/gallery/village-1280.webp 1280w, /assets/gallery/village-2560.webp 2560w',
       tone: '#333640'
     },
@@ -13,12 +14,14 @@
       title: 'July 2025',
       captionInk: '#16232c',
       src: '/assets/gallery/2025-07-20-r0001998-1280.webp',
+      preview: 'data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAAAwBgCdASogABUAPsFSokwnpKMiMBgIAPAYCWIAnTLjfgbUboAHbgPfw7uhZB7x6uOtYNeG6lpZ244AANc0jVDyWmAKFlFTl85lIQwRy2haQS3u01fa7hZWe7e9tam5WwyRvL1tNaBlwPHdlzjeJa5zNw3EEkMoUODMMtwU12V2iJxclxlgzNDyqvW6Jsl8QZ3pVgJQOr9w68wak4k4ZnQt2Z8L0YP2WA0K02uJ6VoKBjOwu/zAY9kGpXxl+ILLWXYsqfzG5zfaJqicQDUfcox9mqHhdVQtODxFAAAA',
       srcset: '/assets/gallery/2025-07-20-r0001998-1280.webp 1280w, /assets/gallery/2025-07-20-r0001998-2560.webp 2560w',
       tone: '#94b8d4'
     },
     {
       title: 'July 2020',
       src: '/assets/gallery/2020-07-13-dsc00639-1280.webp',
+      preview: 'data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABQBACdASogABUAPsFOoUqnpCMhsAgA8BgJYwCsABwrxYu389gH+C4bHAleAP7uoSzTwXRbwAM7SqGqQgmCTM+oWVQnPaf+FyRnat6zLCO9y6bNZL9xepcnDNyYtjbrq/6mIjA8LR+OMQYLVZ/YFaJiBODGb1Cbfh5tSREt40waKmJFL+9w2AjUjRAAAA==',
       srcset: '/assets/gallery/2020-07-13-dsc00639-1280.webp 1280w, /assets/gallery/2020-07-13-dsc00639-2560.webp 2560w',
       tone: '#7c98ba'
     },
@@ -26,6 +29,7 @@
       title: 'October 2025',
       captionInk: '#16232c',
       src: '/assets/gallery/2025-10-03-r0002395-1280.webp',
+      preview: 'data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAABwBQCdASogABUAPsFQoEqnpKMhsAgA8BgJQBTpsZAcbITL5n7C9pCoMPtFAWQOKZpXTAngAP3eFR0OiiW3QQrT+f8UJIYtsFOVNKVG0aln3Pc4HRKohiV3X4Xdg0WQS2ehUpsqa57Vxq/heLgDycclsE9i6dlF2Azvx8TQDa2q+ySJnzZFtIApsHSsxC1eUp2kWbDWZhYJDIp1lRZM0JdY0uOD9Az6teW/qGTOMe26dJ/Jb5QxyWOjoAAAAA==',
       srcset: '/assets/gallery/2025-10-03-r0002395-1280.webp 1280w, /assets/gallery/2025-10-03-r0002395-2560.webp 2560w',
       tone: '#c0c8d0'
     }
@@ -33,36 +37,45 @@
 
   var GALLERY_INTERVAL = 10000
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  var image = document.querySelector('figure img')
+  var figure = document.querySelector('#front figure')
+  var current = figure.querySelector('img')
   var caption = document.querySelector('figure figcaption')
-  var loader = new Image()
   var galleryIndex = Math.floor(Math.random() * gallery.length)
 
   function load(index) {
     var data = gallery[index]
 
-    document.body.style.setProperty('--gallery-tone', data.tone)
-    image.style.opacity = 0
+    var image = new Image()
+    image.alt = ''
 
-    loader.onload = function onload() {
-      image.src = data.src
-      image.srcset = data.srcset
-      image.sizes = '100vw'
-      caption.textContent = data.title
-      caption.style.color = data.captionInk || ''
-
-      window.requestAnimationFrame(function() {
-        image.style.opacity = 1
-      })
-
+    function scheduleNext() {
       if (!reduceMotion && gallery.length > 1) {
         window.setTimeout(next, GALLERY_INTERVAL)
       }
     }
 
-    loader.sizes = '100vw'
-    loader.srcset = data.srcset
-    loader.src = data.src
+    image.onload = function() {
+      var previous = current
+      figure.insertBefore(image, caption)
+      current = image
+      document.body.style.setProperty('--gallery-tone', data.tone)
+      caption.textContent = data.title
+      caption.style.color = data.captionInk || ''
+      if (reduceMotion) {
+        previous.remove()
+      } else {
+        var fade = image.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 500,
+          easing: 'ease'
+        })
+        fade.onfinish = function() { previous.remove() }
+      }
+      scheduleNext()
+    }
+    image.onerror = scheduleNext
+    image.sizes = '100vw'
+    image.srcset = data.srcset
+    image.src = data.src
   }
 
   function next() {
@@ -108,6 +121,8 @@
   }
 
   setupNavHighlight()
+  current.src = gallery[galleryIndex].preview
+  document.body.style.setProperty('--gallery-tone', gallery[galleryIndex].tone)
   load(galleryIndex)
 
 })()

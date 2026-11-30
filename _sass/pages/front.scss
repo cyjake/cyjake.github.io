@@ -30,8 +30,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.5s ease;
+    &.preview {
+      filter: blur(12px);
+    }
   }
 
   figcaption {
