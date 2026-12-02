@@ -1,3 +1,10 @@
+@media screen and (min-width: 901px) {
+  .post-page .article-body {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+}
+
 @media (min-width: 901px) {
   body {
     --sidebar-width: 176px;
